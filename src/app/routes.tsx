@@ -13,6 +13,7 @@ import { AdminLoginPage } from '@/features/auth/AdminLoginPage'
 import { ClinicOnboardingPage } from '@/features/auth/ClinicOnboardingPage'
 import { ResetPasswordPage } from '@/features/auth/ResetPasswordPage'
 import { PublicBookingPage } from '@/features/booking/PublicBookingPage'
+import { ProtocolLookupPage } from '@/features/booking/ProtocolLookupPage'
 import { SuperAdminGuard } from '@/features/superadmin/components/SuperAdminGuard'
 import { SuperAdminDashboardPage } from '@/features/superadmin/pages/SuperAdminDashboardPage'
 import { SuperAdminMonitoringPage } from '@/features/superadmin/pages/SuperAdminMonitoringPage'
@@ -158,6 +159,8 @@ export function AppRoutes() {
         }
       />
 
+      <Route path="/consultar" element={<ProtocolLookupPage />} />
+      <Route path="/:slug/consultar" element={<ProtocolLookupPage />} />
       <Route path="/:slug" element={<PublicBookingPage />} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>

@@ -1,4 +1,4 @@
-﻿export type Json =
+export type Json =
   | string
   | number
   | boolean
@@ -756,6 +756,20 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      cancel_public_appointment_by_protocol: {
+        Args: { p_clinic_slug?: string; p_protocol: string }
+        Returns: {
+          can_cancel: boolean
+          clinic_name: string
+          clinic_slug: string
+          consultation_type: string
+          ends_at: string
+          patient_name: string
+          protocol: string
+          starts_at: string
+          status: string
+        }[]
+      }
       convert_waitlist_to_appointment: {
         Args: { p_slot_start: string; p_waitlist_id: string }
         Returns: {
@@ -799,6 +813,7 @@ export type Database = {
           p_lgpd_consent?: boolean
           p_lgpd_terms_version?: string
           p_patient_birth_date: string
+          p_patient_cpf?: string
           p_patient_name: string
           p_reason?: string
           p_slot_start: string
@@ -819,6 +834,7 @@ export type Database = {
           p_lgpd_consent?: boolean
           p_lgpd_terms_version?: string
           p_patient_birth_date: string
+          p_patient_cpf?: string
           p_patient_name: string
           p_preferred_period?: string
           p_reason?: string
@@ -968,6 +984,34 @@ export type Database = {
           patient_birth_date: string
           patient_name: string
           preferred_period: string
+          status: string
+        }[]
+      }
+      get_public_appointment_by_protocol: {
+        Args: { p_clinic_slug?: string; p_protocol: string }
+        Returns: {
+          can_cancel: boolean
+          clinic_name: string
+          clinic_slug: string
+          consultation_type: string
+          ends_at: string
+          patient_name: string
+          protocol: string
+          starts_at: string
+          status: string
+        }[]
+      }
+      search_public_appointments: {
+        Args: { p_clinic_slug?: string; p_query: string }
+        Returns: {
+          can_cancel: boolean
+          clinic_name: string
+          clinic_slug: string
+          consultation_type: string
+          ends_at: string
+          patient_name: string
+          protocol: string
+          starts_at: string
           status: string
         }[]
       }

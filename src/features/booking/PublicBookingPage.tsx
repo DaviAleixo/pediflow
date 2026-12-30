@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { useParams } from 'react-router-dom'
+import { useNavigate, useParams } from 'react-router-dom'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import {
@@ -21,6 +21,7 @@ import {
   ChevronRight,
   Clock,
   MapPin,
+  Search,
   ShieldCheck,
 } from 'lucide-react'
 import { PublicLayout } from '@/components/layout'
@@ -63,6 +64,7 @@ import {
 } from '@/features/booking/services/bookingService'
 import { buildBookingIdempotencyKey } from '@/features/booking/utils/idempotency'
 import { cn } from '@/utils/cn'
+import { formatCpf } from '@/utils/cpf'
 import { buildTenantThemeStyle } from '@/utils/theme'
 import { applyClinicFavicon } from '@/utils/favicon'
 import { supabase } from '@/services/supabase/client'
@@ -90,6 +92,7 @@ function formatSelectedDateHeading(dateStr: string): string {
 
 export function PublicBookingPage() {
   const { slug = '' } = useParams<{ slug: string }>()
+  const navigate = useNavigate()
   const { showToast } = useToast()
 
   const [clinic, setClinic] = useState<PublicClinicProfile | null>(null)
@@ -130,6 +133,7 @@ export function PublicBookingPage() {
     resolver: zodResolver(publicBookingSchema),
     defaultValues: {
       patientName: '',
+      patientCpf: '',
       patientBirthDate: '',
       guardianPhone: '',
       slotStart: '',
@@ -481,6 +485,7 @@ export function PublicBookingPage() {
         clinicSlug: clinic.slug,
         slotStart: values.slotStart,
         patientName: values.patientName,
+        patientCpf: values.patientCpf,
         patientBirthDate: values.patientBirthDate,
         guardianPhone: values.guardianPhone,
         insuranceName: values.insuranceName,
@@ -629,10 +634,51 @@ export function PublicBookingPage() {
                     </div>
                   </div>
                 </div>
+
+                <div className="pt-1">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    leftIcon={<Search className="h-3.5 w-3.5" aria-hidden="true" />}
+                    onClick={() =>
+                      navigate(
+                        `/${clinic.slug}/consultar?protocolo=${encodeURIComponent(confirmation.protocol)}`,
+                      )
+                    }
+                  >
+                    Consultar situação ou cancelar pelo protocolo
+                  </Button>
+                </div>
               </CardContent>
             </Card>
           ) : (
             <div className="space-y-6">
+              <Card className="border-primary/35 bg-primary-light/30">
+                <CardContent className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                  <div className="flex items-start gap-3">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary text-white shadow-soft">
+                      <Search className="h-5 w-5" aria-hidden="true" />
+                    </div>
+                    <div>
+                      <p className="text-sm font-semibold text-text-main">
+                        Já fez um agendamento?
+                      </p>
+                      <p className="text-xs text-text-secondary">
+                        Consulte a situação ou cancele usando protocolo, CPF ou nome do paciente.
+                      </p>
+                    </div>
+                  </div>
+                  <Button
+                    type="button"
+                    leftIcon={<Search className="h-4 w-4" aria-hidden="true" />}
+                    onClick={() => navigate(`/${clinic.slug}/consultar`)}
+                    className="shrink-0"
+                  >
+                    Consultar agendamento
+                  </Button>
+                </CardContent>
+              </Card>
               <Card>
                 <CardHeader>
                   <CardTitle>Convênio / Plano de saúde</CardTitle>
@@ -983,13 +1029,31 @@ export function PublicBookingPage() {
                     </Alert>
                   )}
 
-                  <Input
-                    label="Nome completo do paciente"
-                    placeholder="Digite o nome completo"
-                    required
-                    error={errors.patientName?.message}
-                    {...register('patientName')}
-                  />
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    <Input
+                      label="Nome completo do paciente"
+                      placeholder="Digite o nome completo"
+                      required
+                      error={errors.patientName?.message}
+                      {...register('patientName')}
+                    />
+
+                    <Input
+                      label="CPF do paciente"
+                      placeholder="000.000.000-00"
+                      inputMode="numeric"
+                      maxLength={14}
+                      required
+                      error={errors.patientCpf?.message}
+                      {...register('patientCpf', {
+                        onChange: (e) => {
+                          setValue('patientCpf', formatCpf(e.target.value), {
+                            shouldValidate: Boolean(errors.patientCpf),
+                          })
+                        },
+                      })}
+                    />
+                  </div>
 
                   <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <DateInput

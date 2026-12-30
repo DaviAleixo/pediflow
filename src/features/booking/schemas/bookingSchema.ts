@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { isValidCpf } from '@/utils/cpf'
 
 export const publicBookingSchema = z.object({
   patientName: z
@@ -6,6 +7,10 @@ export const publicBookingSchema = z.object({
     .trim()
     .min(3, 'Informe o nome completo do paciente (mínimo 3 caracteres).')
     .max(120, 'Nome muito longo.'),
+  patientCpf: z
+    .string()
+    .min(1, 'Informe o CPF do paciente.')
+    .refine((val) => isValidCpf(val), 'Informe um CPF válido com 11 dígitos.'),
   patientBirthDate: z
     .string()
     .min(1, 'Informe a data de nascimento do paciente.')

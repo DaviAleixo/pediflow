@@ -6,6 +6,7 @@ import { formatBrazilianPhone } from '@/utils/phone'
 describe('publicBookingSchema', () => {
   const validPayload = {
     patientName: 'Lucas Oliveira',
+    patientCpf: '529.982.247-25',
     patientBirthDate: '2022-05-14',
     guardianPhone: '(11) 98765-4321',
     slotStart: '2026-12-10T12:00:00.000Z',
@@ -48,6 +49,15 @@ describe('publicBookingSchema', () => {
       insuranceName: '   ',
     })
     expect(result.success).toBe(false)
+  })
+
+  it('rejeita CPF inválido ou vazio', () => {
+    expect(
+      publicBookingSchema.safeParse({ ...validPayload, patientCpf: '' }).success,
+    ).toBe(false)
+    expect(
+      publicBookingSchema.safeParse({ ...validPayload, patientCpf: '111.111.111-11' }).success,
+    ).toBe(false)
   })
 })
 

@@ -87,6 +87,7 @@ export interface SubmitPublicBookingInput {
   clinicSlug: string
   slotStart: string
   patientName: string
+  patientCpf: string
   patientBirthDate: string
   guardianPhone: string
   insuranceName?: string
@@ -104,6 +105,7 @@ export async function submitPublicBookingRequest(
     p_slot_start: input.slotStart,
     p_guardian_phone: input.guardianPhone,
     p_patient_name: input.patientName,
+    p_patient_cpf: input.patientCpf,
     p_patient_birth_date: input.patientBirthDate,
     p_insurance_name: input.insuranceName?.trim() || undefined,
     p_reason: input.reason?.trim() || undefined,
@@ -154,4 +156,75 @@ export async function submitPublicWaitlistEntry(input: SubmitPublicWaitlistInput
   }
 
   return data?.[0] ?? null
+}
+
+export type PublicProtocolAppointment =
+  Database['public']['Functions']['get_public_appointment_by_protocol']['Returns'][number]
+
+export async function searchPublicAppointments(
+  query: string,
+  clinicSlug?: string,
+): Promise<PublicProtocolAppointment[]> {
+  const trimmed = query.trim()
+  if (!trimmed) {
+    throw new Error('Informe o protocolo ou o nome do paciente.')
+  }
+
+  const { data, error } = await supabase.rpc('search_public_appointments', {
+    p_query: trimmed,
+    p_clinic_slug: clinicSlug?.trim().toLowerCase() || undefined,
+  })
+
+  if (error) {
+    throw new Error(error.message || 'Não foi possível consultar o agendamento.')
+  }
+
+  return data ?? []
+}
+
+export async function fetchPublicAppointmentByProtocol(
+  protocol: string,
+  clinicSlug?: string,
+): Promise<PublicProtocolAppointment | null> {
+  const normalizedProtocol = protocol.trim().toUpperCase()
+  if (!normalizedProtocol) {
+    throw new Error('Informe o código do protocolo.')
+  }
+
+  const { data, error } = await supabase.rpc('get_public_appointment_by_protocol', {
+    p_protocol: normalizedProtocol,
+    p_clinic_slug: clinicSlug?.trim().toLowerCase() || undefined,
+  })
+
+  if (error) {
+    throw new Error(error.message || 'Não foi possível consultar o protocolo informado.')
+  }
+
+  return data?.[0] ?? null
+}
+
+export async function cancelPublicAppointmentByProtocol(
+  protocol: string,
+  clinicSlug?: string,
+): Promise<PublicProtocolAppointment> {
+  const normalizedProtocol = protocol.trim().toUpperCase()
+  if (!normalizedProtocol) {
+    throw new Error('Informe o código do protocolo.')
+  }
+
+  const { data, error } = await supabase.rpc('cancel_public_appointment_by_protocol', {
+    p_protocol: normalizedProtocol,
+    p_clinic_slug: clinicSlug?.trim().toLowerCase() || undefined,
+  })
+
+  if (error) {
+    throw new Error(error.message || 'Não foi possível cancelar este agendamento.')
+  }
+
+  const updated = data?.[0]
+  if (!updated) {
+    throw new Error('Resposta inesperada ao cancelar o agendamento.')
+  }
+
+  return updated
 }
